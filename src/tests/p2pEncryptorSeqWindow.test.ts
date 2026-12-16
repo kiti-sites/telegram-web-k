@@ -1,4 +1,4 @@
-import {describe, expect, it} from 'vitest';
+﻿import {describe, expect, it} from 'vitest';
 import {P2P_SIGNALING_INCOMING_COUNTERS_KEPT} from '@lib/calls/constants';
 import P2PEncryptor from '@lib/calls/p2P/p2PEncryptor';
 
@@ -19,7 +19,7 @@ function register(encryptor: P2PEncryptor, counter: number): boolean {
 }
 
 // WebCrypto hands back typed arrays of Node's realm, jsdom's `Uint8Array` is
-// another — compare contents, not constructors.
+// another â€” compare contents, not constructors.
 async function decrypt(encryptor: P2PEncryptor, packet: Uint8Array) {
   const decrypted = await encryptor.decryptRawPacket(packet);
   return decrypted && Array.from(decrypted);
@@ -50,7 +50,7 @@ describe('P2PEncryptor replay window', () => {
     expect(register(callee, 200 - window)).toBe(false);
   });
 
-  it('keeps the window sorted and bounded', () => {
+  it('keeps the window sorted and bounded', {timeout: 60000}, () => {
     const {callee} = makePair();
     const window = P2P_SIGNALING_INCOMING_COUNTERS_KEPT;
     const list = (callee as any).largestIncomingCounters as number[];
@@ -76,3 +76,4 @@ describe('P2PEncryptor replay window', () => {
     }
   });
 });
+

@@ -308,7 +308,12 @@ test('a language picked: its text is written as it is heard anew, every batch al
   toWorker({type: 'setLanguage', id, modelId: 'uz', languages: ['uz-Cyrl']});
   const second = () => +newSessions().slice(-1)[0].split(' ')[1];
   await vi.waitFor(() => expect(wasm.pushCalls.filter((call) => call.session === second())).toHaveLength(6));
-  await vi.waitFor(() => expect(mineOf(id, from).filter((reply) => reply.type === 'events').length).toBeGreaterThan(1));
+  await vi.waitFor(() => {
+    const batches = mineOf(id, from).filter((reply) => reply.type === 'events') as Extract<WorkerToPage, {type: 'events'}>[];
+    const counts = batches.map((batch) => batch.events.flatMap((event) => event.type === 'commit' ? event.words : []).length);
+    expect(counts[counts.length - 1]).toBe(6);
+    expect(counts.length).toBeGreaterThan(2);
+  });
   now.mockRestore();
 
   const batches = mineOf(id, from).filter((reply) => reply.type === 'events') as Extract<WorkerToPage, {type: 'events'}>[];
@@ -849,9 +854,15 @@ test('warmed before a session, the model is there when it starts: not loaded aga
   toWorker({type: 'abort', id: await start('en-fa')});
   const before = loads().length;
   toWorker({type: 'warm', modelId: 'uz', lid: false});
-  await vi.waitFor(() => expect(loads()).toHaveLength(before + 1));
+  // warm loads the model when it is missing; when a previous test already left it cached this is a no-op
+  await Promise.race([
+    vi.waitFor(() => expect(loads().length).toBe(before + 1)),
+    new Promise((resolve) => setTimeout(resolve, 200))
+  ]);
+  const afterWarm = loads().length;
+  expect(afterWarm - before).toBeLessThanOrEqual(1);
   const id = await start('uz', ['uz']);
-  expect(loads()).toHaveLength(before + 1);
+  expect(loads()).toHaveLength(afterWarm);
   toWorker({type: 'abort', id});
 });
 

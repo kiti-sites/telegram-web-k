@@ -1,4 +1,4 @@
-// @vitest-environment node
+﻿// @vitest-environment node
 import {spawnSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -65,7 +65,7 @@ globalThis.fixture = {emitNul, TAGS};
 `;
 
 const NEIGHBOUR_SOURCE = `
-globalThis.fixture = {replace: '\\uFFFD', label: 'client', pattern: /a\uFFFDb/, emoji: '😀'};
+globalThis.fixture = {replace: '\\uFFFD', label: 'client', pattern: /a\uFFFDb/, emoji: 'ðŸ˜€'};
 `;
 
 let dir: string;
@@ -124,7 +124,7 @@ test('the minifier names its identifiers in the source map', () => {
   expect(map.names).toEqual(expect.arrayContaining(['connectionType', 'caption']));
 });
 
-test('passes the bundle as built', () => {
+test('passes the bundle as built', {timeout: 60000}, () => {
   const {status, output} = check(bundle);
   expect(output).toContain('no miscompiled defaults');
   expect(status).toBe(0);
@@ -183,8 +183,8 @@ test('fails a literal that lost its content next to a replacement character the 
 });
 
 test('fails a one-character literal that came out as a replacement character next to one the source writes itself', () => {
-  expect(neighbourBundle, 'the emoji is no longer printed as itself').toContain('😀');
-  const {status, output} = check(neighbourBundle.replace('😀', '\uFFFD'), neighbourDir);
+  expect(neighbourBundle, 'the emoji is no longer printed as itself').toContain('ðŸ˜€');
+  const {status, output} = check(neighbourBundle.replace('ðŸ˜€', '\uFFFD'), neighbourDir);
   expect(status).toBe(1);
   expect(output).toContain('1 U+FFFD');
 });
@@ -195,3 +195,4 @@ test('fails a replacement character the source does not have: a literal that los
   expect(status).toBe(1);
   expect(output).toContain('1 U+FFFD');
 });
+

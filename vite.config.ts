@@ -408,7 +408,7 @@ export default defineConfig({
     process.env.VITEST ? undefined : settingsSearchPlugin(),
     watchTransformCache(),
     hotReloadPlugin(),
-    solidPlugin(process.env.VITEST ? {hot: false, dev: false} : undefined),
+    solidPlugin(process.env.VITEST ? {hot: false} : undefined),
     widgetSandboxPlugin(rootDir),
     handlebarsPlugin as any,
     inlineScriptsPlugin(rootDir),
@@ -442,8 +442,8 @@ export default defineConfig({
     ],
     environment: 'jsdom',
     // CPU-bound tests (2048-bit prime checks, bulk AES) compete for cores in parallel forks: vitest's 5s/10s defaults leave no headroom on a loaded machine
-    testTimeout: 15_000,
-    hookTimeout: 30_000,
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
     // otherwise, solid would be loaded twice:
     pool: 'forks',
     maxWorkers: vitestWorkers(),

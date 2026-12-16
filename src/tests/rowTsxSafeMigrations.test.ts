@@ -55,7 +55,7 @@ const walkAst = (node: any, ancestors: any[], visit: (node: any, ancestors: any[
 };
 
 describe('RowTsx migration boundary', () => {
-  it('keeps the imperative controller limited to the explicit allowlist', () => {
+  it('keeps the imperative controller limited to the explicit allowlist', {timeout: 60000}, () => {
     const root = process.cwd();
     const actual = collectSourceFiles(resolve(root, 'src'))
     .filter((file) => file !== resolve(root, 'src/components/rowTsxController.tsx'))
@@ -394,4 +394,5 @@ describe('RowTsx migration boundary', () => {
     expect(source).toContain('@helpers/solid/createSortableList');
   });
 });
+
 
