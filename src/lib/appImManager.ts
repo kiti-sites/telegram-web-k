@@ -78,6 +78,7 @@ import appMediaPlaybackController from '@components/appMediaPlaybackController';
 import wrapEmojiText from '@lib/richTextProcessor/wrapEmojiText';
 import wrapRichText, {ENTITY_ELEMENT_MAP} from '@lib/richTextProcessor/wrapRichText';
 import wrapUrl from '@lib/richTextProcessor/wrapUrl';
+import {installCommandPalette} from '@components/commandPalette/controller';
 import getUserStatusString from '@components/wrappers/getUserStatusString';
 import getChatMembersString from '@components/wrappers/getChatMembersString';
 import {DEFAULT_BACKGROUND_SLUG} from '@config/app';
@@ -1727,6 +1728,7 @@ export class AppImManager extends EventListenerBase<{
   }
 
   private attachKeydownListener() {
+    installCommandPalette();
     const onKeyDown = async(e: KeyboardEvent) => {
       const managers = bindManagersToSession(this.managers);
       const key = e.key;

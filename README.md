@@ -1,19 +1,36 @@
-## Telegram Web K
-Based on Webogram, patched and improved. Available for everyone here: https://web.telegram.org/k/
+## Telefole
 
+Telefole é um cliente web alternativo baseado no [Telegram Web K](https://github.com/morethanwords/tweb), utilizando a infraestrutura e a API oficial do Telegram.
+
+> Este projeto é um fork/personalização e não é um serviço independente nem oficial do Telegram.
+
+### Repositório
+
+- GitHub: https://github.com/kiti-sites/telegram-web-k
+
+### Recursos adicionados (neste fork)
+
+- **Command Palette** (`Ctrl+K` / `Cmd+K`) para buscar e executar ações rapidamente.
+- **Personalização de tema** (cores, raio, fonte/tamanho e presets) integrada às configurações.
+- **Message Templates** (criar, editar, excluir, buscar e inserir modelos no chat).
+
+### Base original
+
+Baseado no Telegram Web K / Webogram, com patches e melhorias do projeto original:
+- Projeto original: https://web.telegram.org/k/
+- Código-fonte original: https://github.com/morethanwords/tweb
 
 ### Developing
+
 Install dependencies with:
 ```lang=bash
 pnpm install
 ```
 This will install all the needed dependencies.
 
-
 #### Running web-server
 Just run `pnpm start` to start the web server and the livereload task.
 Open http://localhost:8080/ in your browser.
-
 
 #### Running in production
 
@@ -21,7 +38,7 @@ Run `node build` to build the minimized production version of the app. Copy `pub
 
 ### Running in docker
 
-#### Developing: 
+#### Developing:
 * Install dependencies `docker-compose up tweb.dependencies`.
 * Run develop container `docker-compose up tweb.develop `.
 * Open http://localhost:8080/ in your browser. 

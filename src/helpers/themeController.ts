@@ -25,6 +25,7 @@ import pause from '@helpers/schedulers/pause';
 import Transitions, {getTransition} from '@config/transitions';
 import {dispatchHeavyAnimationEvent} from '@hooks/useHeavyAnimationCheck';
 import noop from '@helpers/noop';
+import {applyThemeCustomization} from '@helpers/themeCustomization';
 
 export {BOOT_THEME_KEY};
 
@@ -235,6 +236,10 @@ export class ThemeController {
         this.setTheme();
         return;
       }
+      if(key === 'settings.themeCustomization' || key.startsWith('settings.themeCustomization.')) {
+        this.setTheme();
+        return;
+      }
       if(key !== themeKey || writtenElsewhere) return;
       const [, setAppSettings] = useAppSettings();
       if(value === 'night' || value === 'tinted') {
@@ -354,6 +359,8 @@ export class ThemeController {
     this.applyTheme(isNight ? theme : this.getTheme('night'), e, true);
     style.textContent = `.night {${e.style.cssText}}`;
 
+    const [appSettings] = useAppSettings();
+    applyThemeCustomization(appSettings.themeCustomization);
     this.applyHighlightingColor();
     !silent && rootScope.dispatchEventSingle('theme_changed');
     _log('end');

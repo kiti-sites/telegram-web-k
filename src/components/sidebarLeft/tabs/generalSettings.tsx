@@ -28,6 +28,7 @@ import appDownloadManager from '@lib/appDownloadManager';
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import openSettingsTab from '@components/openSettingsTab';
 import useSpeechToTextAvailable from '@components/sidebarLeft/tabs/speechToTextAvailable';
+import {applyThemeCustomization, DEFAULT_THEME_CUSTOMIZATION, THEME_CUSTOMIZATION_PRESETS, ThemeCustomization} from '@helpers/themeCustomization';
 
 const SettingsSection = () => {
   const [tab] = useSuperTab();
@@ -221,6 +222,117 @@ const AccentPickerRow = () => {
   );
 };
 
+const ThemeCustomizationSection = () => {
+  const [appSettings, setAppSettings] = useAppSettings();
+  const customization = () => appSettings.themeCustomization || DEFAULT_THEME_CUSTOMIZATION;
+
+  const update = (patch: Partial<ThemeCustomization>) => {
+    const next = {...customization(), ...patch, enabled: true};
+    setAppSettings('themeCustomization', next);
+  };
+
+  const reset = () => {
+    setAppSettings('themeCustomization', {enabled: false});
+    themeController.setTheme();
+  };
+
+  const applyPreset = (value: ThemeCustomization) => {
+    setAppSettings('themeCustomization', {...value});
+    if(!value.enabled) themeController.setTheme();
+  };
+
+  const colorInput = (label: string, key: keyof ThemeCustomization) => (
+    <Row>
+      <Row.Title>{label}</Row.Title>
+      <Row.RightContent>
+        <input
+          type="color"
+          value={(customization()[key] as string) || '#3390ec'}
+          onInput={(e) => update({[key]: (e.currentTarget as HTMLInputElement).value} as Partial<ThemeCustomization>)}
+        />
+      </Row.RightContent>
+    </Row>
+  );
+
+  return (
+    <Section name={'Theme customization' as any} caption={'Customize colors and layout. Changes apply in real time.' as any}>
+      <Row>
+        <Row.CheckboxFieldToggle>
+          <CheckboxFieldTsx
+            checked={!!customization().enabled}
+            toggle
+            onChange={() => {
+              const enabled = !customization().enabled;
+              const next = {...customization(), enabled};
+              setAppSettings('themeCustomization', next);
+              if(!enabled) themeController.setTheme();
+            }}
+          />
+        </Row.CheckboxFieldToggle>
+        <Row.Title>Enable custom theme</Row.Title>
+      </Row>
+      {colorInput('Primary color', 'primaryColor')}
+      {colorInput('Accent color', 'accentColor')}
+      {colorInput('Background color', 'backgroundColor')}
+      {colorInput('Surface color', 'surfaceColor')}
+      {colorInput('Outgoing message color', 'messageOutColor')}
+      {colorInput('Incoming message color', 'messageInColor')}
+      {colorInput('Text color', 'textColor')}
+      <RangeSettingSelector
+        textLeft={'Font size' as any}
+        textRight={(value) => '' + value}
+        step={1}
+        value={customization().fontSize || appSettings.messagesTextSize}
+        minValue={12}
+        maxValue={20}
+        onChange={(value) => update({fontSize: value})}
+      />
+      <RangeSettingSelector
+        textLeft={'Border radius' as any}
+        textRight={(value) => value + 'px'}
+        step={1}
+        value={customization().borderRadius ?? 12}
+        minValue={0}
+        maxValue={24}
+        onChange={(value) => update({borderRadius: value})}
+      />
+      <RangeSettingSelector
+        textLeft={'Bubble opacity' as any}
+        textRight={(value) => value + '%'}
+        step={5}
+        value={customization().bubbleTransparency ?? 100}
+        minValue={20}
+        maxValue={100}
+        onChange={(value) => update({bubbleTransparency: value})}
+      />
+      <Row>
+        <Row.Title>Font</Row.Title>
+        <Row.RightContent>
+          <select
+            value={customization().fontFamily || 'system-ui'}
+            onChange={(e) => update({fontFamily: (e.currentTarget as HTMLSelectElement).value})}
+          >
+            <option value="system-ui">System</option>
+            <option value="Roboto">Roboto</option>
+            <option value="Segoe UI">Segoe UI</option>
+            <option value="Arial">Arial</option>
+            <option value="Georgia">Georgia</option>
+            <option value="monospace">Monospace</option>
+          </select>
+        </Row.RightContent>
+      </Row>
+      <div style={{display: 'flex', gap: '8px', padding: '0 1rem 1rem', 'flex-wrap': 'wrap'}}>
+        <For each={THEME_CUSTOMIZATION_PRESETS}>{(preset) => (
+          <button class="btn-primary btn-transparent primary" onClick={() => applyPreset(preset.value)}>{preset.title}</button>
+        )}</For>
+      </div>
+      <Row clickable={reset}>
+        <Row.Title>Reset to default</Row.Title>
+      </Row>
+    </Section>
+  );
+};
+
 const DistanceUnitsSection = () => {
   const stateKey = joinDeepPath('settings', 'distanceUnit');
   const radios: [StateSettings['distanceUnit'], LangPackKey][] = [
@@ -293,6 +405,7 @@ const GeneralSettings = () => {
     <>
       <SettingsSection />
       <ThemeSection />
+      <ThemeCustomizationSection />
       {IS_GEOLOCATION_SUPPORTED && <DistanceUnitsSection />}
       <TimeFormatSection />
     </>

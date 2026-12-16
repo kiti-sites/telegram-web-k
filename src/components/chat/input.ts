@@ -1609,6 +1609,14 @@ export default class ChatInput {
       },
       verify: () => !!this.richMessageInput?.expandable
     }, {
+      icon: 'document',
+      text: 'Message templates' as any,
+      onClick: async() => {
+        const {default: showMessageTemplatesPopup} = await import('@components/popups/messageTemplates');
+        showMessageTemplatesPopup('insert');
+      },
+      verify: () => !this.editMsgId
+    }, {
       icon: 'group',
       richMessageAction: 'groupCollage',
       textElement: createAttachPremiumLabel('Chat.Input.Editor.Media.GroupAsCollage', true),

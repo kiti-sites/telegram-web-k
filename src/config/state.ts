@@ -187,6 +187,22 @@ export type StateSettings = {
   contactsSortMode: ContactsSortMode,
   stories: {
     highQuality: boolean
+  },
+  themeCustomization?: {
+    enabled: boolean,
+    primaryColor?: string,
+    accentColor?: string,
+    backgroundColor?: string,
+    surfaceColor?: string,
+    messageOutColor?: string,
+    messageInColor?: string,
+    textColor?: string,
+    borderRadius?: number,
+    fontFamily?: string,
+    fontSize?: number,
+    density?: number,
+    bubbleTransparency?: number,
+    shadowIntensity?: number
   }
 };
 
@@ -567,6 +583,9 @@ export const SETTINGS_INIT: StateSettings = {
   contactsSortMode: 'online',
   stories: {
     highQuality: true
+  },
+  themeCustomization: {
+    enabled: false
   }
 };
 

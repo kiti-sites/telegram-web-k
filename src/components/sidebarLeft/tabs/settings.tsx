@@ -458,6 +458,12 @@ const Settings = () => {
           <span class={styles.versionOn}>{i18n('Experimental.OnNotice')}</span>
         </Show>
       </button>
+      <a class={styles.version} href="https://github.com/kiti-sites/telegram-web-k" target="_blank" rel="noopener noreferrer">
+        GitHub Repository
+      </a>
+      <div class={styles.version} style={{'padding-top': '0'}}>
+        Telefole — cliente alternativo baseado no Telegram Web K, usando a infraestrutura e a API oficial do Telegram.
+      </div>
     </>
   );
 };

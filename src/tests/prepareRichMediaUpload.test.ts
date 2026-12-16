@@ -13,17 +13,17 @@ let revokeObjectURL: ReturnType<typeof vi.spyOn>;
 
 function mockAudioMetadata(duration: number, eventName: 'error' | 'loadedmetadata') {
   const createElement = document.createElement.bind(document);
-  return vi.spyOn(document, 'createElement').mockImplementation((
+  return vi.spyOn(document, 'createElement').mockImplementation(((
     tagName: string,
     options?: ElementCreationOptions
   ) => {
-    const element = createElement(tagName, options);
+    const element = createElement(tagName as keyof HTMLElementTagNameMap, options as any);
     if(tagName.toLowerCase() !== 'audio') return element;
     Object.defineProperty(element, 'duration', {configurable: true, value: duration});
     vi.spyOn(element as HTMLAudioElement, 'load').mockImplementation(() => {});
     queueMicrotask(() => element.dispatchEvent(new Event(eventName)));
     return element;
-  });
+  }) as typeof document.createElement);
 }
 
 describe('rich-message media preparation', () => {
