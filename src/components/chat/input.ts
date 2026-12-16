@@ -1617,6 +1617,14 @@ export default class ChatInput {
       },
       verify: () => !this.editMsgId
     }, {
+      icon: 'schedule',
+      text: 'Scheduled messages' as any,
+      onClick: () => {
+        const peerId = this.chat?.peerId;
+        if(peerId) this.appImManager.openScheduled(peerId);
+      },
+      verify: () => !!this.chat?.peerId && !this.isWelcomeComposer
+    }, {
       icon: 'group',
       richMessageAction: 'groupCollage',
       textElement: createAttachPremiumLabel('Chat.Input.Editor.Media.GroupAsCollage', true),

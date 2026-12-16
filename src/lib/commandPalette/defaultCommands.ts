@@ -111,6 +111,14 @@ export function ensureDefaultCommands() {
       }
     },
     {
+      id: 'open-custom-css',
+      title: 'Custom CSS',
+      category: 'settings',
+      keywords: ['custom css', 'css', 'appearance', 'theme', 'style', 'aparencia', 'aparência', 'personalizar', 'estilo'],
+      icon: 'colorize',
+      run: openSettings
+    },
+    {
       id: 'open-message-templates',
       title: 'Message templates',
       category: 'actions',
@@ -131,6 +139,19 @@ export function ensureDefaultCommands() {
       run: async() => {
         const {default: showMessageTemplatesPopup} = await import('@components/popups/messageTemplates');
         showMessageTemplatesPopup('insert');
+      }
+    },
+    {
+      id: 'open-scheduled-messages',
+      title: 'Open scheduled messages',
+      category: 'actions',
+      keywords: ['schedule', 'scheduled', 'agendadas', 'agendar'],
+      icon: 'schedule',
+      enabled: () => !!hotReloadGuard.appImManager?.chat?.peerId,
+      run: () => {
+        const peerId = hotReloadGuard.appImManager?.chat?.peerId;
+        if(!peerId) return;
+        hotReloadGuard.appImManager.openScheduled(peerId);
       }
     }
   ]);

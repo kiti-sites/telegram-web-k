@@ -29,6 +29,7 @@ import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import openSettingsTab from '@components/openSettingsTab';
 import useSpeechToTextAvailable from '@components/sidebarLeft/tabs/speechToTextAvailable';
 import {applyThemeCustomization, DEFAULT_THEME_CUSTOMIZATION, THEME_CUSTOMIZATION_PRESETS, ThemeCustomization} from '@helpers/themeCustomization';
+import {applyCustomCss, applySavedCustomCss, CUSTOM_CSS_MAX_LENGTH, getCustomCssState, removeCustomCssStyleElement, sanitizeCustomCss, setCustomCssState, validateCustomCss} from '@helpers/customCss';
 
 const SettingsSection = () => {
   const [tab] = useSuperTab();
@@ -400,6 +401,193 @@ const TimeFormatSection = () => {
   );
 };
 
+const CustomCssSection = () => {
+  const initial = getCustomCssState();
+  const [enabled, setEnabled] = createSignal(initial.enabled);
+  const [savedCss, setSavedCss] = createSignal(initial.css || '');
+  const [draft, setDraft] = createSignal(initial.css || '');
+  const [errors, setErrors] = createSignal<string[]>([]);
+  const [status, setStatus] = createSignal('');
+  const [livePreview, setLivePreview] = createSignal(true);
+  let fileInput: HTMLInputElement | undefined;
+  let previewTimer = 0;
+
+  const dirty = () => draft() !== savedCss();
+
+  onCleanup(() => {
+    window.clearTimeout(previewTimer);
+    if(dirty()) {
+      const state = getCustomCssState();
+      if(state.enabled && state.css.trim()) applyCustomCss(state.css, true);
+      else removeCustomCssStyleElement();
+    }
+  });
+
+  const lineNumbers = () => {
+    const count = Math.max(1, draft().split('\n').length);
+    return Array.from({length: count}, (_, i) => String(i + 1)).join('\n');
+  };
+
+  const schedulePreview = (value: string) => {
+    window.clearTimeout(previewTimer);
+    previewTimer = window.setTimeout(() => {
+      if(!livePreview()) return;
+      const result = applyCustomCss(sanitizeCustomCss(value), true);
+      setErrors(result.ok ? [] : result.errors);
+      if(result.ok) setStatus('Preview applied (not saved).');
+    }, 300);
+  };
+
+  const onApply = () => {
+    const css = sanitizeCustomCss(draft());
+    const result = applyCustomCss(css, true);
+    setErrors(result.errors);
+    setStatus(result.ok ? 'Preview applied (not saved).' : '');
+  };
+
+  const onSave = () => {
+    const css = sanitizeCustomCss(draft());
+    const result = validateCustomCss(css);
+    setErrors(result.errors);
+    if(!result.ok) return;
+    setCustomCssState({enabled: enabled(), css, updatedAt: Date.now()});
+    setSavedCss(css);
+    setDraft(css);
+    applyCustomCss(css, enabled());
+    setStatus('Saved.');
+  };
+
+  const onCancel = () => {
+    setDraft(savedCss());
+    setErrors([]);
+    setStatus('Changes discarded.');
+    const state = getCustomCssState();
+    if(state.enabled && state.css.trim()) applyCustomCss(state.css, true);
+    else removeCustomCssStyleElement();
+  };
+
+  const onClear = () => {
+    setDraft('');
+    setErrors([]);
+    setStatus('Editor cleared (not saved).');
+    schedulePreview('');
+  };
+
+  const onResetSaved = () => {
+    setDraft('');
+    setSavedCss('');
+    setEnabled(false);
+    setErrors([]);
+    setCustomCssState({enabled: false, css: '', updatedAt: Date.now()});
+    removeCustomCssStyleElement();
+    setStatus('Custom CSS reset.');
+  };
+
+  const onToggle = () => {
+    const next = !enabled();
+    setEnabled(next);
+    setCustomCssState({enabled: next, css: savedCss(), updatedAt: Date.now()});
+    if(next) {
+      if(savedCss().trim()) {
+        const result = applyCustomCss(savedCss(), true);
+        setErrors(result.errors);
+        setStatus(result.ok ? 'Custom CSS enabled.' : '');
+      } else {
+        removeCustomCssStyleElement();
+        setStatus('Custom CSS enabled. Save CSS to apply it.');
+      }
+    } else {
+      removeCustomCssStyleElement();
+      setStatus('Custom CSS disabled.');
+    }
+  };
+
+  const onExport = () => {
+    const blob = new Blob([draft()], {type: 'text/css;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'telefole-custom.css';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const onImportClick = () => fileInput?.click();
+
+  const onImport = async(e: Event) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if(!file) return;
+    const text = sanitizeCustomCss(await file.text());
+    setDraft(text);
+    setErrors([]);
+    setStatus('CSS imported. Review and save.');
+  };
+
+  return (
+    <Section name={'Custom CSS' as any} caption={'For advanced users. CSS only (no JavaScript). Changes can be previewed before saving.' as any}>
+      <Row>
+        <Row.CheckboxFieldToggle>
+          <CheckboxFieldTsx checked={enabled()} toggle onChange={onToggle} />
+        </Row.CheckboxFieldToggle>
+        <Row.Title>Enable custom CSS</Row.Title>
+        <Row.Subtitle>{dirty() ? 'Unsaved changes' : (enabled() ? 'Enabled' : 'Disabled')}</Row.Subtitle>
+      </Row>
+      <Row>
+        <Row.CheckboxFieldToggle>
+          <CheckboxFieldTsx checked={livePreview()} toggle onChange={() => {
+            const next = !livePreview();
+            setLivePreview(next);
+            if(next) schedulePreview(draft());
+          }} />
+        </Row.CheckboxFieldToggle>
+        <Row.Title>Live preview</Row.Title>
+        <Row.Subtitle>Applies draft while typing (not saved)</Row.Subtitle>
+      </Row>
+      <div style={{padding: '0 1rem 1rem', display: 'flex', 'flex-direction': 'column', gap: '0.75rem'}}>
+        <div style={{display: 'flex', border: '1px solid var(--border-color)', 'border-radius': '12px', overflow: 'hidden', background: 'var(--surface-color)'}}>
+          <pre style={{margin: '0', padding: '0.75rem 0.5rem', 'text-align': 'right', color: 'var(--secondary-text-color)', 'user-select': 'none', 'min-width': '3rem', 'line-height': '1.5', 'font-family': 'monospace', 'font-size': '13px'}}>{lineNumbers()}</pre>
+          <textarea
+            value={draft()}
+            onInput={(e) => {
+              const value = (e.currentTarget as HTMLTextAreaElement).value;
+              setDraft(value);
+              setStatus('');
+              schedulePreview(value);
+            }}
+            spellcheck={false}
+            placeholder={'/* Custom CSS */\n.message { border-radius: 12px; }'}
+            style={{flex: '1', 'min-height': '220px', resize: 'vertical', border: '0', outline: 'none', padding: '0.75rem', background: 'transparent', color: 'var(--primary-text-color)', 'font-family': 'monospace', 'font-size': '13px', 'line-height': '1.5'}}
+          />
+        </div>
+        <div style={{color: 'var(--secondary-text-color)', 'font-size': '12px'}}>
+          {`${draft().length}/${CUSTOM_CSS_MAX_LENGTH} characters`}
+        </div>
+        <Show when={errors().length > 0}>
+          <div style={{color: 'var(--danger-color)', 'font-size': '13px', 'white-space': 'pre-wrap'}}>{errors().join('\n')}</div>
+        </Show>
+        <Show when={!!status()}>
+          <div style={{color: 'var(--secondary-text-color)', 'font-size': '13px'}}>{status()}</div>
+        </Show>
+        <div style={{display: 'flex', gap: '8px', 'flex-wrap': 'wrap'}}>
+          <button class="btn-primary btn-transparent primary" onClick={onApply}>Apply preview</button>
+          <button class="btn-primary btn-color-primary" onClick={onSave}>Save</button>
+          <button class="btn-primary btn-transparent primary" onClick={onCancel}>Restore saved</button>
+          <button class="btn-primary btn-transparent primary" onClick={onClear}>Clear</button>
+          <button class="btn-primary btn-transparent danger" onClick={onResetSaved}>Reset saved</button>
+          <button class="btn-primary btn-transparent primary" onClick={onExport}>Export</button>
+          <button class="btn-primary btn-transparent primary" onClick={onImportClick}>Import</button>
+        </div>
+        <input ref={fileInput} type="file" accept=".css,text/css" style={{display: 'none'}} onChange={onImport} />
+        <div style={{color: 'var(--secondary-text-color)', 'font-size': '12px'}}>
+          Limitations: CSS is local to this browser/account context, capped at 20,000 characters, and blocks obvious external/dangerous constructs (@import, external url(), javascript:, etc.). CSS can still affect layout/readability; use Reset if needed.
+        </div>
+      </div>
+    </Section>
+  );
+};
+
 const GeneralSettings = () => {
   return (
     <>
@@ -408,6 +596,7 @@ const GeneralSettings = () => {
       <ThemeCustomizationSection />
       {IS_GEOLOCATION_SUPPORTED && <DistanceUnitsSection />}
       <TimeFormatSection />
+      <CustomCssSection />
     </>
   );
 };

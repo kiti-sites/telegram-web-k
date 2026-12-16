@@ -1,4 +1,4 @@
-import {createSignal, Show} from 'solid-js';
+﻿import {createSignal, Show} from 'solid-js';
 import showDatePickerPopup from '@components/popups/datePicker';
 import PopupElement from '@components/popups/indexTsx';
 import Button from '@components/buttonTsx';
@@ -46,12 +46,47 @@ export type ScheduleSendingPopupOptions = {
   onPick: (timestamp: number, repeatPeriod: number | undefined, silent: boolean) => void
 };
 
+function formatTimeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch{
+    return '';
+  }
+}
+
+function makeQuickDate(kind: '15m' | '30m' | '1h' | 'tonight' | 'tomorrow') {
+  const now = new Date();
+  const d = new Date(now);
+  if(kind === '15m') d.setMinutes(d.getMinutes() + 15);
+  else if(kind === '30m') d.setMinutes(d.getMinutes() + 30);
+  else if(kind === '1h') d.setHours(d.getHours() + 1);
+  else if(kind === 'tonight') {
+    d.setHours(20, 0, 0, 0);
+    if(d.getTime() <= now.getTime()) d.setDate(d.getDate() + 1);
+  } else if(kind === 'tomorrow') {
+    d.setDate(d.getDate() + 1);
+    d.setHours(9, 0, 0, 0);
+  }
+  return d;
+}
+
 export default function showScheduleSendingPopup(opts: ScheduleSendingPopupOptions): void {
-  // Plain mutable variable rather than a Solid signal — we only need to read
+  // Plain mutable variable rather than a Solid signal �?" we only need to read
   // it once at confirm time, and the RepeatRow component owns the reactive
   // state internally for its own UI.
   let selectedRepeatPeriod = opts.initRepeatPeriod || 0;
   let selectedSilent = !!opts.initSilent;
+  const popupRef: {current?: any} = {};
+
+  const pick = (timestamp: number, repeatPeriod?: number) => {
+    if(refuseScheduleTimeInPast(timestamp)) {
+      return false;
+    }
+
+    opts.onPick(timestamp, repeatPeriod ?? (selectedRepeatPeriod || undefined), selectedSilent);
+    popupRef.current?.hide();
+    return true;
+  };
 
   showDatePickerPopup({
     initDate: opts.initDate ?? new Date(),
@@ -59,11 +94,7 @@ export default function showScheduleSendingPopup(opts: ScheduleSendingPopupOptio
     minDate: new Date(),
     withTime: true,
     onPick: (timestamp) => {
-      if(refuseScheduleTimeInPast(timestamp)) {
-        return false;
-      }
-
-      opts.onPick(timestamp, selectedRepeatPeriod || undefined, selectedSilent);
+      return pick(timestamp);
     },
     headerActions: opts.canSendSilently === false ? undefined : () => (
       <SilentToggle
@@ -72,20 +103,34 @@ export default function showScheduleSendingPopup(opts: ScheduleSendingPopupOptio
       />
     ),
     bodyAfter: () => (
-      <RepeatRow
-        initValue={opts.initRepeatPeriod || 0}
-        onChange={(v) => selectedRepeatPeriod = v}
-      />
+      <div style={{padding: '0 1rem 0.5rem', display: 'flex', 'flex-direction': 'column', gap: '0.5rem'}}>
+        <div style={{display: 'flex', 'flex-wrap': 'wrap', gap: '0.5rem'}}>
+          <button class="btn-primary btn-transparent primary" onClick={() => pick(Math.floor(makeQuickDate('15m').getTime() / 1000))}>In 15 min</button>
+          <button class="btn-primary btn-transparent primary" onClick={() => pick(Math.floor(makeQuickDate('30m').getTime() / 1000))}>In 30 min</button>
+          <button class="btn-primary btn-transparent primary" onClick={() => pick(Math.floor(makeQuickDate('1h').getTime() / 1000))}>In 1 hour</button>
+          <button class="btn-primary btn-transparent primary" onClick={() => pick(Math.floor(makeQuickDate('tonight').getTime() / 1000))}>Tonight</button>
+          <button class="btn-primary btn-transparent primary" onClick={() => pick(Math.floor(makeQuickDate('tomorrow').getTime() / 1000))}>Tomorrow</button>
+        </div>
+        <div style={{color: 'var(--secondary-text-color)', 'font-size': 'var(--font-size-14)'}}>
+          {`Time zone: ${formatTimeZone()}`}
+        </div>
+        <RepeatRow
+          initValue={opts.initRepeatPeriod || 0}
+          onChange={(v) => selectedRepeatPeriod = v}
+        />
+      </div>
     ),
     footerAfter: opts.canSendWhenOnline ? () => (
       <PopupElement.FooterButton
         color="secondary"
         class="popup-schedule-secondary"
         langKey="Schedule.SendWhenOnline"
-        callback={() => opts.onPick(SEND_WHEN_ONLINE_TIMESTAMP, undefined, selectedSilent)}
+        callback={() => pick(SEND_WHEN_ONLINE_TIMESTAMP)}
       />
     ) : undefined
   });
+
+  popupRef.current = (PopupElement as any).POPUPS?.at(-1);
 }
 
 function SilentToggle(props: {initValue: boolean, onChange: (value: boolean) => void}) {
