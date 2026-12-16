@@ -1,4 +1,4 @@
-import fs from 'node:fs';
+﻿import fs from 'node:fs';
 import path from 'node:path';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {containerMatches, fastStyleValue, mediaInProfile, mediaToContainer, rewriteMediaQuery, sanitizeCssValue, sanitizeStyleAttribute, sanitizeStyleProperty, sanitizeStylePropertyFull, sanitizeStylesheet} from 'widget-sandbox/host/css-sanitizer';
@@ -117,7 +117,7 @@ describe('the page\'s custom properties are reset on the shadow host', () => {
     renderer.destroy();
   });
 
-  it('refreshes on attachment, setTheme and rebind only — not per batch of ops', () => {
+  it('refreshes on attachment, setTheme and rebind only â€” not per batch of ops', () => {
     pageVariables = ['--a'];
     const {parent, renderer} = mount();
     expect(reads.filter((el) => el === parent)).toHaveLength(1);
@@ -282,7 +282,7 @@ describe('@media in the shadow scope is a container query on the widget, or noth
 
 describe('@media conversion against upstream v0.6.3\'s, over generated queries', () => {
   // The expected answers come from CSS's own grammar (Media Queries 4 and CSS Values 4), written out below beside each
-  // generated query: a feature is a test on the box (w × h), a condition is `and` / `or` / `not` of them. Neither the
+  // generated query: a feature is a test on the box (w Ã— h), a condition is `and` / `or` / `not` of them. Neither the
   // reference nor the vendored converter is asked what a query means.
   type Test = (w: number, h: number) => boolean;
   interface Gen {
@@ -683,7 +683,9 @@ describe('the shadow host and css-tree', () => {
   it('nothing in the vendored tree imports css-tree\'s main entry (its lexer)', () => {
     const files = walkSources(VENDOR).filter((file) => file.endsWith('.ts') && !file.endsWith('.d.ts'));
     const importers = files.filter((f) => /from\s+['"]css-tree['"]/.test(fs.readFileSync(f, 'utf8')));
-    expect(importers.map((f) => path.relative(VENDOR, f))).toEqual(['host/css-tree.ts']);
+    expect(importers.map((f) => path.relative(VENDOR, f).replace(/\\/g, '/'))).toEqual(['host/css-tree.ts']);
     expect(fs.readFileSync(path.join(VENDOR, 'host/css-tree.ts'), 'utf8')).toMatch(/^export type \* from 'css-tree';$/m);
   });
 });
+
+

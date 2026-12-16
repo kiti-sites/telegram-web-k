@@ -2,8 +2,6 @@
 import {hotReloadGuard} from '@lib/solidjs/hotReloadGuardProvider';
 import openSettingsTab from '@components/openSettingsTab';
 import rootScope from '@lib/rootScope';
-import {listMessageTemplates} from '@lib/messageTemplates/store';
-import {insertMessageTemplateIntoCurrentChat} from '@lib/messageTemplates/insert';
 
 let registered = false;
 
@@ -168,3 +166,4 @@ export function ensureDefaultCommands() {
     }
   ]);
 }
+

@@ -79,7 +79,6 @@ import wrapEmojiText from '@lib/richTextProcessor/wrapEmojiText';
 import wrapRichText, {ENTITY_ELEMENT_MAP} from '@lib/richTextProcessor/wrapRichText';
 import wrapUrl from '@lib/richTextProcessor/wrapUrl';
 import {installCommandPalette} from '@components/commandPalette/controller';
-import {applySavedCustomCss} from '@helpers/customCss';
 import getUserStatusString from '@components/wrappers/getUserStatusString';
 import getChatMembersString from '@components/wrappers/getChatMembersString';
 import {DEFAULT_BACKGROUND_SLUG} from '@config/app';
@@ -3062,7 +3061,7 @@ export class AppImManager extends EventListenerBase<{
     this.attachDragAndDropListeners();
     MarkupTooltip.getInstance().handleSelection();
     MarkupTooltip.showDatePickerPopup = showDatePickerPopup;
-    applySavedCustomCss();
+    import('@helpers/customCss').then((m) => m.applySavedCustomCss()).catch(() => {});
   }
 
   private attachDragAndDropListeners() {

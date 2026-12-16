@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const {default: widgetSandboxPlugin, widgetSandboxQuickjsPlugin} = require('../../scripts/widget-sandbox-plugin.mjs');
 
 const root = resolve(__dirname, '../..');
-const HERE = root + '/src/vendor/widget-sandbox-quickjs/dist/emscripten-module.wasm';
+const HERE = (root + '/src/vendor/widget-sandbox-quickjs/dist/emscripten-module.wasm').replace(/\\/g, '/');
 // where node_modules takes it from in a worktree whose node_modules is the main checkout's (a symlink)
 const ELSEWHERE = '/home/someone/tweb/src/vendor/widget-sandbox-quickjs/dist/emscripten-module.wasm';
 

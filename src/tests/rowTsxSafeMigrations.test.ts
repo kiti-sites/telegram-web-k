@@ -1,4 +1,4 @@
-import {existsSync, readdirSync, readFileSync} from 'node:fs';
+﻿import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {relative, resolve} from 'node:path';
 import {parseSync} from '@babel/core';
 import {describe, expect, it} from 'vitest';
@@ -60,7 +60,7 @@ describe('RowTsx migration boundary', () => {
     const actual = collectSourceFiles(resolve(root, 'src'))
     .filter((file) => file !== resolve(root, 'src/components/rowTsxController.tsx'))
     .filter(importsRowController)
-    .map((file) => relative(root, file))
+    .map((file) => relative(root, file).replace(/\\/g, '/'))
     .sort();
 
     expect(actual).toEqual(rowControllerFiles);
@@ -76,7 +76,7 @@ describe('RowTsx migration boundary', () => {
     const root = process.cwd();
     const imports = collectSourceFiles(resolve(root, 'src'))
     .filter((file) => readFileSync(file, 'utf8').includes('@components/staticRadio'))
-    .map((file) => relative(root, file));
+    .map((file) => relative(root, file).replace(/\\/g, '/'));
 
     expect(imports).toEqual([]);
     expect(existsSync(resolve(root, 'src/components/staticRadio.tsx'))).toBe(false);
@@ -109,7 +109,7 @@ describe('RowTsx migration boundary', () => {
           return;
         }
 
-        const path = relative(root, file);
+        const path = relative(root, file).replace(/\\/g, '/');
         const attributes = node.openingElement.attributes
         .filter((attribute: any) => attribute.type === 'JSXAttribute')
         .map((attribute: any) => attribute.name.name);
@@ -394,3 +394,4 @@ describe('RowTsx migration boundary', () => {
     expect(source).toContain('@helpers/solid/createSortableList');
   });
 });
+

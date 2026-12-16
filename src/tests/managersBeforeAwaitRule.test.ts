@@ -20,9 +20,10 @@ function reportedLines(source: string, options?: {allowThis?: boolean}) {
 
   let output: string;
   try {
-    output = execFileSync(path.join(ROOT, 'node_modules/.bin/oxlint'), ['-c', config, '-f', 'unix', file], {encoding: 'utf8', stdio: 'pipe'});
+    const bin = path.join(ROOT, 'node_modules', '.bin', process.platform === 'win32' ? 'oxlint.cmd' : 'oxlint');
+    output = execFileSync(bin, ['-c', config, '-f', 'unix', file], {encoding: 'utf8', stdio: 'pipe', shell: process.platform === 'win32'});
   } catch(err) {
-    output = (err as {stdout: string}).stdout;
+    output = (err as {stdout?: string}).stdout || '';
   }
 
   return [...output.matchAll(/fixture\.tsx:(\d+):\d+:.*managers-before-await/g)].map((match) => +match[1]);

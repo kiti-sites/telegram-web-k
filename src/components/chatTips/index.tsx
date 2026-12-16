@@ -21,10 +21,11 @@ import Scrollable from '@components/scrollable2';
 import AppearanceTipCard from '@components/chatTips/appearanceCard';
 import ChatsTipCard from '@components/chatTips/chatsCard';
 import StickersTipCard from '@components/chatTips/stickersCard';
+import CommandPaletteTipCard from '@components/chatTips/commandPaletteCard';
 import {TipSlotProvider} from '@components/chatTips/tipCard';
 import styles from '@components/chatTips/chatTips.module.scss';
 
-const TIPS: Component[] = [AppearanceTipCard, StickersTipCard, ChatsTipCard];
+const TIPS: Component[] = [CommandPaletteTipCard, AppearanceTipCard, StickersTipCard, ChatsTipCard];
 
 const SLIDE = 50;
 

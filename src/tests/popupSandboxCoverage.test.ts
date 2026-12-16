@@ -1,4 +1,4 @@
-import {describe, expect, it} from 'vitest';
+﻿import {describe, expect, it} from 'vitest';
 import {readdirSync, readFileSync} from 'fs';
 import {join} from 'path';
 import walkSources from '@/tests/helpers/walkSources';
@@ -39,7 +39,7 @@ describe('popup sandbox coverage', () => {
 
   it('has a story for every popup', () => {
     const missing = modulesWithEntries.filter((path) => {
-      const relative = path.slice(POPUPS_DIR.length + 1);
+      const relative = path.slice(POPUPS_DIR.length + 1).replace(/\\/g, '/');
       if(relative in REACHED_INDIRECTLY) return false;
 
       const importPath = '@components/popups/' + relative.replace(/\.tsx?$/, '').replace(/\/index$/, '');
@@ -50,7 +50,7 @@ describe('popup sandbox coverage', () => {
   });
 
   it('does not carry stale entries in the indirect-reach list', () => {
-    const known = modulesWithEntries.map((path) => path.slice(POPUPS_DIR.length + 1));
+    const known = modulesWithEntries.map((path) => path.slice(POPUPS_DIR.length + 1).replace(/\\/g, '/'));
     const stale = Object.keys(REACHED_INDIRECTLY).filter((file) => !known.includes(file));
     expect(stale, `these no longer exist or no longer export a popup:\n${stale.join('\n')}`).toEqual([]);
   });

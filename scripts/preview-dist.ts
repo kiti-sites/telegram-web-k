@@ -83,9 +83,9 @@ export function publishOrder(from: string) {
   const pages: string[] = [];
   const walk = (dir: string) => {
     for(const entry of readdirSync(join(from, dir), {withFileTypes: true})) {
-      const path = join(dir, entry.name);
-      if(entry.isDirectory()) walk(path);
-      else (entry.name.endsWith('.html') ? pages : files).push(path);
+      const rel = dir ? dir + '/' + entry.name : entry.name;
+      if(entry.isDirectory()) walk(rel);
+      else (entry.name.endsWith('.html') ? pages : files).push(rel);
     }
   };
 

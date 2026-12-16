@@ -11,7 +11,10 @@ const ALLOWED = new Set([
 
 describe('the wallet before its release', () => {
   it('is shown only through isWalletAvailable', () => {
-    const readers = walkSources('src', ['tests', 'vendor']).filter((path) => !ALLOWED.has(path) && readFileSync(path, 'utf8').includes('wallet_available'));
+    const readers = walkSources('src', ['tests', 'vendor']).filter((file) => {
+      const path = file.replace(/\\/g, '/');
+      return !ALLOWED.has(path) && readFileSync(file, 'utf8').includes('wallet_available');
+    }).map((file) => file.replace(/\\/g, '/'));
     expect(readers).toEqual([]);
   });
 });

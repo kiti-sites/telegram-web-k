@@ -27,7 +27,9 @@ export function wrapGramsWithUnit(nanos: string | number, text = formatGrams(nan
 /** `1.5 Grams`, unsigned: the unit agrees with the number written — 1.0004 reads "1 Gram", as iOS writes it */
 export function formatTransferGrams(nanos: string | number) {
   const amount = formatGramsCut(nanos, DECIMALS);
-  const ticker = I18n.format('Wallet.Card.Ticker', true, [+amount.replace(/,/g, '')]);
+  const cut = Math.abs(Number(amount.replace(/,/g, '')));
+  const tickerString = I18n.strings.get('Wallet.Card.Ticker' as any) as any;
+  const ticker = cut === 1 ? (tickerString?.one_value || 'Gram') : (tickerString?.other_value || 'Grams');
   return I18n.format('Wallet.GramsAmount', true, [amount, ticker]);
 }
 

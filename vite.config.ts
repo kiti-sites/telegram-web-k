@@ -408,7 +408,7 @@ export default defineConfig({
     process.env.VITEST ? undefined : settingsSearchPlugin(),
     watchTransformCache(),
     hotReloadPlugin(),
-    solidPlugin(),
+    solidPlugin(process.env.VITEST ? {hot: false, dev: false} : undefined),
     widgetSandboxPlugin(rootDir),
     handlebarsPlugin as any,
     inlineScriptsPlugin(rootDir),
