@@ -63,6 +63,18 @@ export function ensureDefaultCommands() {
       }
     },
     {
+      id: 'open-advanced-search',
+      title: 'Advanced search',
+      category: 'actions',
+      keywords: ['advanced search', 'search filters', 'buscar mensagens', 'pesquisa avancada', 'pesquisa avançada', 'filtros'],
+      icon: 'search',
+      run: async() => {
+        const {default: showAdvancedSearchPopup} = await import('@components/popups/advancedSearch');
+        const peerId = hotReloadGuard.appImManager?.chat?.peerId;
+        showAdvancedSearchPopup(peerId);
+      }
+    },
+    {
       id: 'open-notifications-settings',
       title: 'Notifications settings',
       category: 'settings',
